@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đề Thi Thử THPT - Lịch Sử - Số 32</title>
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #c0392b; --red-light: #e74c3c; --gold: #d4a017;
+    --dark: #1a1a2e; --dark2: #16213e; --mid: #0f3460;
+    --light-bg: #f5f0e8; --card-bg: #fffdf8; --border: #d4c5a9;
+    --text: #2c2c2c; --muted: #7a7a7a;
+    --success: #27ae60; --error: #c0392b; --warning: #e67e22;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Source Sans 3', sans-serif; background: var(--light-bg); color: var(--text); min-height: 100vh; }
+
+  .exam-header {
+    background: linear-gradient(135deg, var(--dark) 0%, var(--mid) 100%);
+    color: white; padding: 24px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 4px solid var(--gold);
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .exam-header-left h1 { font-family: 'Merriweather', serif; font-size: 1.1rem; color: var(--gold); letter-spacing: 1px; }
+  .exam-header-left p { font-size: 0.85rem; color: rgba(255,255,255,0.7); margin-top: 4px; }
+
+  .timer-wrap {
+    display: flex; flex-direction: column; align-items: center;
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px; padding: 12px 20px; min-width: 140px;
+  }
+  .timer-label { font-size: 0.7rem; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 2px; margin-bottom: 4px; }
+  .timer-display { font-family: 'Merriweather', serif; font-size: 2rem; font-weight: 700; color: white; letter-spacing: 3px; transition: color 0.3s; }
+  .timer-display.warning { color: var(--warning); animation: pulse 1s infinite; }
+  .timer-display.danger { color: var(--red-light); animation: pulse 0.5s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.5} }
+
+  .progress-bar-wrap { background: rgba(0,0,0,0.1); height: 4px; position: sticky; top: 90px; z-index: 99; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--gold), var(--red-light)); transition: width 0.4s ease; }
+
+  .main { max-width: 900px; margin: 0 auto; padding: 32px 20px 80px; }
+
+  .section-title {
+    font-family: 'Merriweather', serif; font-size: 1rem; color: white;
+    background: var(--mid); padding: 10px 20px;
+    border-radius: 8px 8px 0 0; border-left: 5px solid var(--gold);
+    margin-top: 32px; margin-bottom: 0;
+  }
+  .section-desc {
+    background: #eef2f8; border: 1px solid #c9d8ee; border-top: none;
+    padding: 10px 20px; font-size: 0.9rem; color: #2c4a7a;
+    margin-bottom: 16px; border-radius: 0 0 8px 8px;
+  }
+
+  .question-card {
+    background: var(--card-bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 24px; margin-bottom: 16px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); transition: box-shadow 0.2s;
+  }
+  .question-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+  .question-num { font-size: 0.75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .question-text { font-size: 0.97rem; line-height: 1.7; color: var(--text); margin-bottom: 16px; font-weight: 600; }
+
+  .passage-box {
+    background: #fff8e7; border: 1px solid #e8d5a3; border-left: 4px solid var(--gold);
+    border-radius: 8px; padding: 16px 20px; margin-bottom: 20px;
+    font-size: 0.9rem; line-height: 1.8; color: #4a3a0d; font-style: italic;
+  }
+  .passage-source { font-size: 0.8rem; color: var(--muted); text-align: right; margin-top: 8px; font-style: normal; }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-label {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; border: 2px solid var(--border);
+    border-radius: 8px; cursor: pointer; transition: all 0.2s;
+    background: white; font-size: 0.93rem;
+  }
+  .option-label:hover { border-color: var(--mid); background: #eef4ff; }
+  .option-label input[type="radio"] { display: none; }
+  .option-dot {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid #bbb;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 0.7rem; font-weight: 700; color: #999; transition: all 0.2s;
+  }
+  .option-label.selected { border-color: var(--mid); background: #ddeeff; }
+  .option-label.selected .option-dot { background: var(--mid); border-color: var(--mid); color: white; }
+  .option-label.correct { border-color: var(--success) !important; background: #eafaf1 !important; }
+  .option-label.correct .option-dot { background: var(--success) !important; border-color: var(--success) !important; color: white !important; }
+  .option-label.wrong { border-color: var(--error) !important; background: #fdf0f0 !important; }
+  .option-label.wrong .option-dot { background: var(--error) !important; border-color: var(--error) !important; color: white !important; }
+
+  .tf-grid { display: flex; flex-direction: column; gap: 12px; }
+  .tf-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: white; }
+  .tf-item-label { font-size: 0.93rem; line-height: 1.7; margin-bottom: 10px; color: var(--text); }
+  .tf-item-label strong { color: var(--mid); }
+  .tf-buttons { display: flex; gap: 10px; }
+  .tf-btn {
+    padding: 6px 20px; border-radius: 6px; border: 2px solid var(--border);
+    background: white; cursor: pointer; font-size: 0.87rem; font-weight: 600;
+    transition: all 0.2s; color: var(--text);
+  }
+  .tf-btn:hover { border-color: var(--mid); }
+  .tf-btn.selected-true { border-color: var(--success); background: #eafaf1; color: var(--success); }
+  .tf-btn.selected-false { border-color: var(--error); background: #fdf0f0; color: var(--error); }
+  .tf-btn.correct-true { border-color: var(--success) !important; background: #eafaf1 !important; color: var(--success) !important; font-weight: 700; }
+  .tf-btn.wrong-true { border-color: var(--error) !important; background: #fdf0f0 !important; color: var(--error) !important; }
+  .tf-btn.correct-false { border-color: var(--success) !important; background: #eafaf1 !important; color: var(--success) !important; font-weight: 700; }
+  .tf-btn.wrong-false { border-color: var(--error) !important; background: #fdf0f0 !important; color: var(--error) !important; }
+
+  .submit-area {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: white; border-top: 2px solid var(--border);
+    padding: 16px 32px; display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 -4px 20px rgba(0,0,0,0.1); z-index: 100;
+  }
+  .answered-count { font-size: 0.9rem; color: var(--muted); }
+  .answered-count span { font-weight: 700; color: var(--mid); font-size: 1.1rem; }
+  .btn-submit {
+    background: linear-gradient(135deg, var(--red), var(--red-light));
+    color: white; border: none; padding: 12px 36px; border-radius: 8px;
+    font-size: 1rem; font-weight: 700; cursor: pointer; letter-spacing: 0.5px;
+    transition: all 0.2s; box-shadow: 0 4px 15px rgba(192,57,43,0.3);
+  }
+  .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(192,57,43,0.4); }
+  .btn-submit:disabled { background: #aaa; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: white; border-radius: 20px; padding: 40px;
+    max-width: 500px; width: 90%; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: modalIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes modalIn { from{transform:scale(0.7);opacity:0}to{transform:scale(1);opacity:1} }
+  .modal-icon { font-size: 4rem; margin-bottom: 16px; display: block; }
+  .modal h2 { font-family: 'Merriweather', serif; font-size: 1.4rem; color: var(--dark); margin-bottom: 8px; }
+  .modal .score-big { font-size: 3.5rem; font-weight: 700; color: var(--mid); margin: 16px 0; font-family: 'Merriweather', serif; }
+  .modal .score-detail { font-size: 0.9rem; color: var(--muted); margin-bottom: 8px; line-height: 1.6; }
+  .modal-actions { display: flex; gap: 12px; justify-content: center; margin-top: 24px; flex-wrap: wrap; }
+  .btn-retry { padding: 10px 28px; border-radius: 8px; border: 2px solid var(--mid); background: white; color: var(--mid); font-weight: 700; cursor: pointer; font-size: 0.95rem; transition: all 0.2s; }
+  .btn-retry:hover { background: var(--mid); color: white; }
+  .btn-review { padding: 10px 28px; border-radius: 8px; border: none; background: linear-gradient(135deg, var(--mid), var(--dark)); color: white; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+  .btn-review:hover { opacity: 0.85; }
+  .score-row { display: flex; gap: 12px; justify-content: center; margin: 12px 0; flex-wrap: wrap; }
+  .score-box { background: var(--light-bg); border: 1px solid var(--border); border-radius: 10px; padding: 10px 16px; min-width: 100px; }
+  .score-box .sb-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+  .score-box .sb-val { font-size: 1.4rem; font-weight: 700; color: var(--dark); margin-top: 2px; }
+  .confirm-modal .modal-actions { margin-top: 16px; }
+  .btn-cancel { padding: 10px 28px; border-radius: 8px; border: 2px solid #ccc; background: white; color: #555; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+  .btn-confirm { padding: 10px 28px; border-radius: 8px; border: none; background: var(--red); color: white; font-weight: 700; cursor: pointer; font-size: 0.95rem; }
+
+  .explanation { margin-top: 12px; padding: 10px 14px; background: #f0f8ff; border-left: 3px solid var(--mid); border-radius: 6px; font-size: 0.87rem; color: #2c4a7a; display: none; }
+  .explanation.show { display: block; }
+
+  @media (max-width: 600px) {
+    .exam-header { flex-direction: column; gap: 12px; padding: 16px; }
+    .main { padding: 20px 12px 80px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="exam-header">
+  <div class="exam-header-left">
+    <h1>ĐỀ THI THỬ THPT – SỐ 32</h1>
+    <p>Môn Lịch Sử &nbsp;|&nbsp; Thời gian: 50 phút</p>
+  </div>
+  <div class="timer-wrap">
+    <div class="timer-label">Thời gian còn lại</div>
+    <div class="timer-display" id="timerDisplay">45:00</div>
+  </div>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar" id="progressBar" style="width:0%"></div>
+</div>
+
+<main class="main">
+  <div id="examContent"></div>
+</main>
+
+<div class="submit-area">
+  <div class="answered-count">Đã trả lời: <span id="answeredCount">0</span> / <span id="totalQ">40</span> câu</div>
+  <button class="btn-submit" id="btnSubmit" onclick="confirmSubmit()">📩 Nộp Bài</button>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal confirm-modal">
+    <span class="modal-icon">⚠️</span>
+    <h2>Xác nhận nộp bài</h2>
+    <p class="score-detail" id="confirmMsg"></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeConfirm()">Làm tiếp</button>
+      <button class="btn-confirm" onclick="doSubmit()">Nộp bài ngay</button>
+    </div>
+  </div>
+</div>
+
+<!-- Result Modal -->
+<div class="modal-overlay" id="resultModal">
+  <div class="modal">
+    <span class="modal-icon" id="resultIcon">🎉</span>
+    <h2 id="resultTitle">Kết quả bài thi</h2>
+    <div class="score-big" id="scoreBig">0.0</div>
+    <div class="score-row" id="scoreRow"></div>
+    <p class="score-detail" id="scoreDetail"></p>
+    <div class="modal-actions">
+      <button class="btn-retry" onclick="retryExam()">🔄 Làm lại</button>
+      <button class="btn-review" onclick="reviewAnswers()">📋 Xem đáp án</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA – PHẦN I
+// ============================================================
+const PART1_DATA = [
+  {
+    id:'p1q1',
+    text:'Câu 1: Nguyên nhân nào sau đây giúp cho Hồ Quý Ly có thể từng bước thâu tóm quyền lực của nhà Trần vào tay mình?',
+    options:['A. Vương triều Trần khủng hoảng, suy yếu.','B. Quân đội Trần không còn sức chiến đấu.','C. Chiến tranh giữa Đại Việt với nhà Minh.','D. Nhân dân ủng hộ nhà Hồ lên nắm quyền.'],
+    answer:0
+  },
+  {
+    id:'p1q2',
+    text:'Câu 2: Thời Minh Mạng, Đại Nam đã có hoạt động nào sau đây để khẳng định chủ quyền đối với quần đảo Hoàng Sa, quần đảo Trường Sa?',
+    options:['A. Tuân thủ Công ước quốc tế về luật biển.','B. Vẽ bản đồ, cắm dấu mốc tại nơi khảo sát.','C. Công bố sách trắng quốc phòng hằng năm.','D. Tổ chức các cuộc tập trận quân binh chủng.'],
+    answer:1
+  },
+  {
+    id:'p1q3',
+    text:'Câu 3: Nội dung nào sau đây phản ánh đúng khó khăn mà Hồ Quý Ly phải đương đầu khi tiến hành cải cách đất nước?',
+    options:['A. Phong trào đấu tranh của nhân dân.','B. Quyền lực Hồ Quý Ly chưa đầy đủ.','C. Quý tộc nhà Trần chống đối mạnh.','D. Áp lực quân sự từ nhà Mãn Thanh.'],
+    answer:2
+  },
+  {
+    id:'p1q4',
+    text:'Câu 4: Nội dung nào sau đây phản ánh đúng tầm quan trọng của biển Đông đối sự phát triển kinh tế của Việt Nam hiện nay?',
+    options:['A. Có trữ lượng dầu mỏ, khí đốt lớn.','B. Bảo đảm nguồn an ninh lương thực.','C. Tuyến phòng thủ chiến lược từ xa.','D. Điều kiện phát triển công nghiệp nhẹ.'],
+    answer:0
+  },
+  {
+    id:'p1q5',
+    text:'Câu 5: Quốc gia nào sau đây là Uỷ viên thường trực Hội đồng bảo an Liên hợp quốc?',
+    options:['A. Nhật Bản.','B. Đức.','C. Anh.','D. Ấn Độ.'],
+    answer:2
+  },
+  {
+    id:'p1q6',
+    text:'Câu 6: Công dân của quốc gia nào sau đây ở Đông Nam Á từng đảm nhiệm vị trí Tổng thư ký Liên hợp quốc?',
+    options:['A. Thái Lan.','B. Malayxia.','C. Việt Nam.','D. Mi-an-ma.'],
+    answer:3
+  },
+  {
+    id:'p1q7',
+    text:'Câu 7: Nội dung nào sau đây không phải mục đích thành lập của Hiệp hội các quốc gia Đông Nam Á (ASEAN)?',
+    options:['A. Đẩy mạnh liên minh chính trị, quân sự giữa các quốc gia trong khu vực.','B. Phấn đấu để Đông Nam Á trở thành khu vực hòa bình, tự do, thịnh vượng.','C. Tăng cường hợp tác kinh tế, văn hóa, xã hội giữa các quốc gia thành viên.','D. Tạo điều kiện cho các nước thành viên phát triển, hội nhập với thế giới.'],
+    answer:0
+  },
+  {
+    id:'p1q8',
+    text:'Câu 8: Nội dung nào sau đây không phải bối cảnh thành lập Hiệp hội các quốc gia Đông Nam Á (ASEAN)?',
+    options:['A. Trật tự thế giới hai cực I-an-ta đã sụp đổ.','B. Nhiều tổ chức hợp tác khu vực đã ra đời.','C. Chiến tranh lạnh đang diễn ra căng thẳng.','D. Nhiều nước trong khu vực giành được độc lập.'],
+    answer:0
+  },
+  {
+    id:'p1q9',
+    text:'Câu 9: Nội dung nào sau đây thể hiện đúng ý nghĩa thành tựu của công cuộc Đổi mới đất nước ở Việt Nam?',
+    options:['A. Nâng cao vị thế đất nước trên trường quốc tế.','B. Trở thành ủy viên thường trực Hội đồng bảo an.','C. Thu nhập quốc dân đạt mức cao trên thế giới.','D. Hoàn thành công nghiệp hóa, hiện đại hóa đất nước.'],
+    answer:0
+  },
+  {
+    id:'p1q10',
+    text:'Câu 10: Đại hội nào sau đây của Đảng Cộng sản Việt Nam đã mở đầu cho công cuộc Đổi mới đất nước?',
+    options:['A. Đại hội IV.','B. Đại hội V.','C. Đại hội VI.','D. Đại hội VII.'],
+    answer:2
+  },
+  {
+    id:'p1q11',
+    text:'Câu 11: Sự kiện nào sau đây phản ánh đúng hoạt động đối ngoại của Chính phủ Việt Nam Dân chủ Cộng hòa sau Cách mạng tháng Tám năm 1945?',
+    options:['A. Kí với Pháp Hiệp định Sơ bộ (06/3/1946) và Tạm ước (14/9/1946).','B. Thiết lập quan hệ ngoại giao với các cường quốc tư bản phương Tây.','C. Liên minh và nhận viện trợ quân sự của các quốc gia ở Đông Nam Á.','D. Thiết lập quan hệ đối tác toàn diện với các quốc gia Đông Nam Á.'],
+    answer:0
+  },
+  {
+    id:'p1q12',
+    text:'Câu 12: Chủ tịch Hồ Chí Minh kí với đại diện Chính phủ Pháp bản Tạm ước (14/9/1946) nhằm mục đích để',
+    options:['A. kéo dài thời gian hòa bình, chuẩn bị kháng chiến.','B. tranh thủ sự giúp đỡ của các nước xã hội chủ nghĩa.','C. buộc pháp công nhận nền độc lập của Việt Nam.','D. nhanh chóng lập lại nền hòa bình ở Đông Dương.'],
+    answer:0
+  },
+  {
+    id:'p1q13',
+    text:'Câu 13: Một trong những hoạt động đối ngoại của Chính phủ Việt Nam Dân chủ Cộng hòa trong những năm đầu bùng nổ cuộc kháng chiến toàn quốc chống thực dân Pháp là',
+    options:['A. kêu gọi nhân dân Pháp chống chiến tranh.','B. tiến hành hợp tác song phương với Hoa Kì.','C. liên kết chặt chẽ với các nước phương Tây.','D. kêu gọi sự giúp đỡ của các nước phương Tây.'],
+    answer:0
+  },
+  {
+    id:'p1q14',
+    text:'Câu 14: Cuối thế kỉ XIX, hoàn cảnh nào sau đây của đất nước Việt Nam đã ảnh hưởng đến cuộc đời và sự nghiệp của Hồ Chí Minh?',
+    options:['A. Thực dân Pháp đã đặt được ách cai trị trên toàn lãnh thổ Việt Nam.','B. Phong trào đấu tranh theo khuynh hướng vô sản diễn ra rộng khắp.','C. Cách mạng Việt Nam phát triển theo con đường cách mạng vô sản.','D. Thực dân Pháp đã hoàn thành cuộc khai thác thuộc địa lần thứ nhất.'],
+    answer:0
+  },
+  {
+    id:'p1q15',
+    text:'Câu 15: Nội dung nào sau đây không đúng về Nghệ An – quê hương của Hồ Chí Minh?',
+    options:['A. Là trung tâm công nghiệp lớn nhất cả nước.','B. Diễn ra các phong trào đấu tranh chống Pháp.','C. Cư dân có truyền thống hiếu học và khoa bảng.','D. Là nơi sản sinh ra nhiều danh nhân của dân tộc.'],
+    answer:0
+  },
+  {
+    id:'p1q16',
+    text:'Câu 16: Nội dung nào sau đây đúng về hoàn cảnh gia đình đã ảnh hưởng đến cuộc đời và sự nghiệp của Hồ Chí Minh?',
+    options:['A. Thân phụ là một tấm gương sáng về ý chí vượt khó.','B. Thân mẫu từng thi đỗ cử nhân tại trường thi Nghệ An.','C. Thân phụ là người tham gia khởi xướng phong trào Đông Du.','D. Thân phụ đã từng tích cực tham gia cuộc vận động Duy tân.'],
+    answer:3
+  },
+  {
+    id:'p1q17',
+    text:'Câu 17: Nội dung nào sau đây không phản ánh đúng âm mưu của Mỹ khi thực hiện các chiến lược chiến tranh ở miền Nam Việt Nam (1954-1975)?',
+    options:['A. Chống lại phong trào giải phóng dân tộc thế giới.','B. Tạo điều kiện để cho Việt Nam thống nhất hòa bình.','C. Âm mưu biến miền Nam thành căn cứ quân sự của Mỹ.','D. Đàn áp phong trào giải phóng dân tộc ở miền Nam.'],
+    answer:1
+  },
+  {
+    id:'p1q18',
+    text:'Câu 18: Nội dung nào sau đây là đúng khi nói về bản chất cuộc chiến tranh xâm lược của Mỹ tại miền Nam Việt Nam (1954-1975)?',
+    options:['A. Cuộc chiến tranh xâm lược phi nghĩa, xâm phạm độc lập chủ quyền của Việt Nam.','B. Cuộc chiến tranh ý thức hệ giữa hai khối tư bản chủ nghĩa và khối xã hội chủ nghĩa.','C. Cuộc chiến tranh đại diện đầy đủ cho trật tự hai cực Ianta và cuộc Chiến tranh lạnh.','D. Nằm trong sự chi phối của hai cực Xô-Mỹ, không đe dọa đến nền hòa bình thế giới.'],
+    answer:0
+  },
+  // Passage group 19-21
+  {
+    id:'p1q19',
+    text:'Câu 19: Nội dung nào sau đây thể hiện đúng tình hình quan hệ Việt Nam - Trung Quốc từ năm 1975 đến 1979?',
+    options:['A. Mâu thuẫn căng thẳng.','B. Bình thường hóa quan hệ.','C. Trung Quốc tăng viện trợ.','D. Quan hệ hòa bình hữu nghị.'],
+    answer:0,
+    passageId:'passage1'
+  },
+  {
+    id:'p1q20',
+    text:'Câu 20: Trong lịch sử quan hệ Việt – Trung, "sự kiện nạn kiều" được hiểu như thế nào cho đúng với bản chất sự kiện?',
+    options:['A. Trung Quốc chuẩn bị đưa quân tiến đánh Việt Nam.','B. Trung Quốc dàn dựng sự việc, vu khống Việt Nam.','C. Người Hoa ở Việt Nam bị đàn áp, bắt bớ và sát hại.','D. Mâu thuẫn ý thức hệ giữa Việt Nam – Trung Quốc.'],
+    answer:1,
+    passageId:'passage1'
+  },
+  {
+    id:'p1q21',
+    text:'Câu 21: Nhận định nào sau đây là đúng về những hành động gây hấn, tạo ra mâu thuẫn, căng thẳng của Trung Quốc đối với Việt Nam từ 1975 đến 1979?',
+    options:['A. Buộc Việt Nam nằm trong tầm ảnh hưởng, khống chế của Bắc Kinh.','B. Âm mưu phá hủy tiềm lực kinh tế, quốc phòng miền Bắc Việt Nam.','C. Dung dưỡng, tạo điều kiện cho các thế lực phản động trở về Nam Bộ.','D. Chống đối, cô lập Việt Nam với các nước xã hội chủ nghĩa Đông Âu.'],
+    answer:0,
+    passageId:'passage1'
+  },
+  {
+    id:'p1q22',
+    text:'Câu 22: Nhận định nào sau đây là đúng về việc Việt Nam hai lần được bầu làm Ủy viên không thường trực Hội đồng Bảo an Liên hợp quốc (năm 2007 và 2019)?',
+    options:['A. Vị thế, uy tín được nâng cao trên trường quốc tế.','B. Việt Nam đã trở thành một cường quốc chính trị.','C. Việt Nam giải quyết căn bản vấn đề Biển Đông.','D. Việt Nam đã chi phối được nhiều tổ chức quốc tế.'],
+    answer:0
+  },
+  {
+    id:'p1q23',
+    text:'Câu 23: Nhận định nào sau đây phản ánh đúng một trong những thách thức nội khối đối với Cộng đồng ASEAN?',
+    options:['A. Sự chênh lệch về thu nhập và trình độ phát triển giữa các nước.','B. Chịu sự cạnh tranh, ảnh hưởng của các nước lớn đối với khu vực.','C. Những diễn biến phức tạp của tình hình biển Đông và quốc tế.','D. Nguy cơ về biến đổi khí hậu, ô nhiễm môi trường và dịch bệnh.'],
+    answer:0
+  },
+  {
+    id:'p1q24',
+    text:'Câu 24: Nhận định nào sau đây phản ánh đúng về thắng lợi trên mặt trận ngoại giao của Việt Nam trong cuộc kháng chiến chống Pháp (1945-1954)?',
+    options:['A. Thắng lợi quân sự ở Điện Biên Phủ quyết định đến thắng lợi ngoại giao ở Giơ-ne-vơ.','B. Thắng lợi trên bàn đàm phán ở Giơ-ne-vơ buộc Mĩ đã rút hết quân đội về nước.','C. Thắng lợi trên bàn đàm phán ở Giơ-ne-vơ buộc Mĩ phải trao trả độc lập cho Việt Nam.','D. Thắng lợi ngoại giao ở Giơ-ne-vơ, Pháp chưa công nhận nền độc lập ở Đông Dương.'],
+    answer:0
+  }
+];
+
+const PASSAGES = {
+  passage1: {
+    title: 'Đọc tư liệu dưới đây và trả lời các câu hỏi từ 19 đến 21:',
+    content: `"Ngày 30-5-1978, Trung Quốc tuyên bố cắt thêm 51 hạng mục công trình viện trợ, và đến ngày 3-7-1978 tuyên bố cắt toàn bộ viện trợ kinh tế, rút hết chuyên gia về nước. Trong khi đó, các vụ xung đột vẫn liên tiếp diễn ra trên biên giới hai nước. Ngày 5-6-1978, Bộ Ngoại giao Việt   Nam ra Tuyên bố 4 điểm về vấn đề người Hoa ở Việt Nam. Bản Tuyên bố kêu gọi những người Hoa đã từng sinh sống ở Việt Nam nên ở lại Việt Nam. Chính phủ Việt Nam cho phép chuyến tàu đầu tiên của Trung Quốc sau khi đã làm đầy đủ thủ tục theo luật lệ Việt Nam đối với tàu nước ngoài sẽ được vào cảng từ ngày 20-6-1978. Ngày 22-7-1978, Bộ Ngoại giao Việt Nam gửi Công hàm cho Bộ Ngoại giao Trung Quốc chấp nhận yêu cầu của phía Trung Quốc là hai nước mở cuộc đàm phán cấp Thứ trưởng ngoại giao để giải quyết vấn đề người Hoa cư trú ở Việt Nam."`,
+    source: '(Trần Đức Cường: Lịch sử Việt Nam, tập 14 (2017), NXB Khoa học xã hội, trang 355)'
+  }
+};
+
+// ============================================================
+// DATA – PHẦN II
+// ============================================================
+const PART2_DATA = [
+  {
+    id:'p2q1',
+    title:'Câu 1: Cho những thông tin trong bảng sau đây:',
+    tableContent:`<table style="width:100%;border-collapse:collapse;font-size:0.88rem;margin-bottom:10px;">
+      <thead><tr style="background:var(--mid);color:white;">
+        <th style="border:1px solid #c9d8ee;padding:8px 14px;text-align:left;">Thời gian</th>
+        <th style="border:1px solid #c9d8ee;padding:8px 14px;text-align:left;">Sự kiện</th>
+      </tr></thead>
+      <tbody>
+        <tr><td style="border:1px solid #c9d8ee;padding:8px 14px;font-weight:700;white-space:nowrap;">10 - 1991</td><td style="border:1px solid #c9d8ee;padding:8px 14px;">Kí hiệp định Pa-ri về Cam-pu-chia</td></tr>
+        <tr style="background:#eef2f8;"><td style="border:1px solid #c9d8ee;padding:8px 14px;font-weight:700;white-space:nowrap;">11 - 1991</td><td style="border:1px solid #c9d8ee;padding:8px 14px;">Bình thường hoá quan hệ với Trung Quốc</td></tr>
+        <tr><td style="border:1px solid #c9d8ee;padding:8px 14px;font-weight:700;white-space:nowrap;">7 - 1995</td><td style="border:1px solid #c9d8ee;padding:8px 14px;">Bình thường hoá quan hệ với Mỹ</td></tr>
+        <tr style="background:#eef2f8;"><td style="border:1px solid #c9d8ee;padding:8px 14px;font-weight:700;white-space:nowrap;">7 - 1995</td><td style="border:1px solid #c9d8ee;padding:8px 14px;">Gia nhập vào tổ chức ASEAN</td></tr>
+        <tr><td style="border:1px solid #c9d8ee;padding:8px 14px;font-weight:700;white-space:nowrap;">11/2006</td><td style="border:1px solid #c9d8ee;padding:8px 14px;">Việt Nam gia nhập Tổ chức Thương mại Thế giới WTO</td></tr>
+      </tbody>
+    </table>`,
+    items:[
+      {label:'a', text:'Tư liệu đề cập đến một số hoạt động đối ngoại chủ yếu của Việt Nam trong thời kỳ sau khi Chiến tranh lạnh chấm dứt.', answer:true},
+      {label:'b', text:'Hiệp định về Cam-pu-chia được ký kết đã tạo điều kiện để Việt Nam cải thiện quan hệ với các nước trong và ngoài khu vực.', answer:true},
+      {label:'c', text:'Từ sau năm 1991, quan hệ đối ngoại của Việt Nam chủ yếu phục vụ mục tiêu bình thường hóa quan hệ với các nước lớn.', answer:false},
+      {label:'d', text:'Việc gia nhập tổ chức thương mại thế giới WTO đã đánh dấu mở đầu quá trình hội nhập kinh tế quốc tế của Việt Nam.', answer:false}
+    ]
+  },
+  {
+    id:'p2q2',
+    title:'Câu 2: Cho đoạn tư liệu sau đây:',
+    passage:`"…Cuốn sách không đề tên tác giả và được lưu hành trong Việt kiều ở Quảng Châu...cuốn sách tóm tắt những bài giảng của đồng chí ấy về chủ nghĩa Mác – Lê-nin và nhiệm vụ của cách mạng Việt Nam. Cuốn "Đường Kách mệnh" là sự tiếp theo một cách lô-gic cuốn "Bản án chế độ thực dân Pháp". Nếu trong cuốn "Bản án chế độ thực dân Pháp", Nguyễn Ái Quốc thẳng tay vạch trần những tội ác của đế quốc Pháp trong những lãnh thổ thuộc địa bao la của chúng thì trong cuốn "Đường Kách mệnh", Nguyễn Ái Quốc vạch ra con đường cụ thể giải phóng dân tộc".`,
+    passageSource:'(E. Cô-bê-lép, Đồng chí Hồ Chí Minh, NXB Tiến bộ, Mát-xcơ-va, 1985, tr.142)',
+    items:[
+      {label:'a', text:'Tư liệu đề cập đến một số tác phẩm của Nguyễn Ái Quốc trong thời gian hoạt động cách mạng tại nước ngoài.', answer:true},
+      {label:'b', text:'Các tác phẩm trên tư liệu đã góp phần hoàn chỉnh lý luận cách mạng giải phóng dân tộc của Nguyễn Ái Quốc.', answer:true},
+      {label:'c', text:'Đường Kách mệnh là tác phẩm đã vạch ra những nét chính về đường lối kháng chiến chống Pháp của nhân dân Việt Nam.', answer:false},
+      {label:'d', text:'Các tác phẩm của Nguyễn Ái Quốc đã là sự chuẩn bị đầy đủ về lý luận, tư tưởng, tổ chức cho sự ra đời của đảng cộng sản.', answer:false}
+    ]
+  },
+  {
+    id:'p2q3',
+    title:'Câu 3: Cho đoạn tư liệu sau đây:',
+    passage:`"Cuộc kháng chiến chống Pháp đã kéo dài 9 năm, chúng ta đã lần lượt đánh bại các âm mưu và kế hoạch chiến lược của địch. Với chiến thắng Việt Bắc, quân và dân ta đã đánh bại hoàn toàn chiến lược đánh nhanh giải quyết nhanh của quân đội Pháp,... Thắng lợi của chiến dịch Biên giới đã tạo ra một bước ngoặt cơ bản trong cục diện của cuộc kháng chiến. Từ đó ta đã liên tiếp mở nhiều chiến dịch,… làm sụp đổ từng mảng lớn hệ thống nguy quyền của chúng, tiến lên giành những thắng lợi quyết định trong chiến cuộc Đông - Xuân 1953-1954, mà đỉnh cao là chiến dịch Điện Biên Phủ".`,
+    passageSource:'(Võ Nguyên Giáp, Chiến tranh giải phóng và chiến tranh bảo vệ Tổ quốc, NXB Sự thật, Hà Nội, 1979, tr.46–47)',
+    items:[
+      {label:'a', text:'Tư liệu đề cập đến những chiến thắng quan trọng trên các mặt trận chính trị, quân sự trong kháng chiến chống Pháp.', answer:false},
+      {label:'b', text:'Chiến thắng Việt Bắc 1947 đã khẳng định tính đúng đắn của đường lối kháng chiến, buộc Pháp thay đổi chiến lược.', answer:true},
+      {label:'c', text:'Các chiến thắng trên mặt trận quân sự trong kháng chiến chống Pháp đều đem đến sự chuyển biến cho cuộc kháng chiến.', answer:true},
+      {label:'d', text:'Với chiến thắng Điện Biên Phủ năm 1954, cuộc kháng chiến toàn quốc chống thực dân Pháp đã kết thúc thắng lợi.', answer:false}
+    ]
+  },
+  {
+    id:'p2q4',
+    title:'Câu 4: Cho đoạn tư liệu sau đây:',
+    passage:`Ngay sau khi thành lập nước Việt Nam Dân chủ Cộng hòa (năm 1945), dưới sự lãnh đạo sáng suốt của Chủ tịch Hồ Chí Minh và của Đảng, ngành ngoại giao đã giữ vai trò tiên phong trong việc giữ vững nền độc lập nước nhà và bảo vệ thành công chính quyền cách mạng còn non trẻ. Những sách lược, quyết sách táo bạo, khôn khéo của ngoại giao, như "hòa để tiến", "phân hóa kẻ thù", cùng các nguyên tắc "dĩ bất biến, ứng vạn biến", "đặt lợi ích dân tộc lên hàng đầu"... đã giúp cách mạng nước ta vượt qua được những tình huống hiểm nghèo "ngàn cân treo sợi tóc". Đồng thời, ngoại giao đã đi đầu trong việc vận động các nước công nhận nền hòa bình và độc lập của Việt Nam.`,
+    passageSource:'(Phạm Bình Minh, 75 năm ngoại giao Việt Nam: Một chặng đường lịch sử, Tạp chí Cộng sản, ngày 27/8/2020)',
+    items:[
+      {label:'a', text:'Sau cách mạng tháng Tám năm 1945, mặt trận ngoại giao được mở, đã góp phần bảo vệ thành công thành quả của cách mạng.', answer:false},
+      {label:'b', text:'Chính sách và quan điểm ngoại giao của Việt Nam sau 1945 đã khẳng định quyền độc lập, tự chủ của nước Việt Nam mới.', answer:true},
+      {label:'c', text:'Nguyên tắc "dĩ bất biến, ứng vạn biến" của ngoại giao Việt Nam sau 1945 chính là sách lược cách mạng khôn khéo.', answer:false},
+      {label:'d', text:'Cái "dĩ bất biến" của ngoại giao Việt Nam sau cách mạng tháng Tám 1945 chính là độc lập, chủ quyền quốc gia.', answer:true}
+    ]
+  }
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let userAnswers = {};
+let userTFAnswers = {};
+let submitted = false;
+let timerInterval = null;
+let timeLeft = 45 * 60;
+let shuffledPart1 = [];
+
+// ============================================================
+// SHUFFLE
+// ============================================================
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function initExam() {
+  const passageGroup = PART1_DATA.filter(q => q.passageId);
+  const nonPassage = PART1_DATA.filter(q => !q.passageId);
+  const shuffledNon = shuffleArray(nonPassage);
+  const insertPos = Math.floor(Math.random() * (shuffledNon.length + 1));
+  shuffledPart1 = [
+    ...shuffledNon.slice(0, insertPos),
+    ...passageGroup,
+    ...shuffledNon.slice(insertPos)
+  ];
+  userAnswers = {};
+  userTFAnswers = {};
+  submitted = false;
+  timeLeft = 45 * 60;
+  renderExam();
+  startTimer();
+  updateProgress();
+}
+
+// ============================================================
+// RENDER
+// ============================================================
+function renderExam() {
+  const container = document.getElementById('examContent');
+  let html = '';
+
+  // Part 1
+  html += `<div class="section-title">PHẦN I: Câu hỏi trắc nghiệm (Câu 1 – 24)</div>`;
+  html += `<div class="section-desc">Thí sinh trả lời câu hỏi từ 1 đến 24. Mỗi câu hỏi thí sinh chỉ chọn <strong>một</strong> phương án.</div>`;
+
+  let passageRendered = {};
+  shuffledPart1.forEach((q, idx) => {
+    if (q.passageId && !passageRendered[q.passageId]) {
+      const p = PASSAGES[q.passageId];
+      html += `<div class="question-card" style="border-left:4px solid var(--gold);">
+        <div class="question-num" style="color:var(--gold);">📜 ${p.title}</div>
+        <div class="passage-box">${p.content}<div class="passage-source">${p.source}</div></div>
+      </div>`;
+      passageRendered[q.passageId] = true;
+    }
+    html += renderPart1Q(q, idx + 1);
+  });
+
+  // Part 2
+  html += `<div class="section-title" style="margin-top:40px;">PHẦN II: Câu hỏi đúng/sai (Câu 1 – 4)</div>`;
+  html += `<div class="section-desc">Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn <strong>Đúng</strong> hoặc <strong>Sai</strong>.</div>`;
+  PART2_DATA.forEach(q => { html += renderPart2Q(q); });
+
+  container.innerHTML = html;
+}
+
+function renderPart1Q(q, num) {
+  const letters = ['A','B','C','D'];
+  let opts = '';
+  q.options.forEach((opt, i) => {
+    const txt = opt.replace(/^[A-D]\.\s*/,'');
+    opts += `<label class="option-label" id="lbl_${q.id}_${i}" onclick="selectOption('${q.id}',${i},${q.answer})">
+      <input type="radio" name="${q.id}" value="${i}">
+      <span class="option-dot" id="dot_${q.id}_${i}">${letters[i]}</span>
+      <span>${txt}</span>
+    </label>`;
+  });
+  return `<div class="question-card" id="card_${q.id}">
+    <div class="question-num">Câu ${num}</div>
+    <div class="question-text">${q.text.replace(/^Câu \d+[:.]?\s*/,'')}</div>
+    <div class="options">${opts}</div>
+    <div class="explanation" id="exp_${q.id}"></div>
+  </div>`;
+}
+
+function renderPart2Q(q) {
+  let passHtml = '';
+  if (q.tableContent) {
+    passHtml = `<div class="passage-box" style="font-style:normal;">${q.tableContent}</div>`;
+  } else if (q.passage) {
+    passHtml = `<div class="passage-box">${q.passage}<div class="passage-source">${q.passageSource}</div></div>`;
+  }
+  let items = '';
+  q.items.forEach(item => {
+    items += `<div class="tf-item" id="tfitem_${q.id}_${item.label}">
+      <div class="tf-item-label"><strong>${item.label})</strong> ${item.text}</div>
+      <div class="tf-buttons">
+        <button class="tf-btn" id="tfbtn_${q.id}_${item.label}_true" onclick="selectTF('${q.id}','${item.label}',true)">✓ Đúng</button>
+        <button class="tf-btn" id="tfbtn_${q.id}_${item.label}_false" onclick="selectTF('${q.id}','${item.label}',false)">✗ Sai</button>
+      </div>
+    </div>`;
+  });
+  return `<div class="question-card" id="card_${q.id}">
+    <div class="question-num">📌 ${q.title}</div>
+    ${passHtml}
+    <div class="tf-grid">${items}</div>
+  </div>`;
+}
+
+// ============================================================
+// INTERACTIONS
+// ============================================================
+function selectOption(qId, idx) {
+  if (submitted) return;
+  userAnswers[qId] = idx;
+  const q = PART1_DATA.find(q => q.id === qId);
+  if (!q) return;
+  q.options.forEach((_, i) => {
+    const lbl = document.getElementById(`lbl_${qId}_${i}`);
+    if (lbl) lbl.classList.toggle('selected', i === idx);
+  });
+  updateProgress();
+}
+
+function selectTF(qId, label, val) {
+  if (submitted) return;
+  const key = `${qId}_${label}`;
+  userTFAnswers[key] = val;
+  const t = document.getElementById(`tfbtn_${qId}_${label}_true`);
+  const f = document.getElementById(`tfbtn_${qId}_${label}_false`);
+  if (t) { t.classList.toggle('selected-true', val===true); t.classList.remove('selected-false'); }
+  if (f) { f.classList.toggle('selected-false', val===false); f.classList.remove('selected-true'); }
+  updateProgress();
+}
+
+// ============================================================
+// PROGRESS
+// ============================================================
+function updateProgress() {
+  const total = PART1_DATA.length + PART2_DATA.reduce((s,q)=>s+q.items.length,0);
+  const answered = Object.keys(userAnswers).length + Object.keys(userTFAnswers).length;
+  document.getElementById('answeredCount').textContent = answered;
+  document.getElementById('totalQ').textContent = total;
+  document.getElementById('progressBar').style.width = (answered/total*100)+'%';
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function startTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  updateTimerDisplay();
+  timerInterval = setInterval(()=>{
+    timeLeft--;
+    updateTimerDisplay();
+    if (timeLeft <= 0) { clearInterval(timerInterval); doSubmit(); }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const m = Math.floor(timeLeft/60), s = timeLeft%60;
+  const el = document.getElementById('timerDisplay');
+  el.textContent = String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+  el.className = 'timer-display';
+  if (timeLeft<=300 && timeLeft>60) el.classList.add('warning');
+  if (timeLeft<=60) el.classList.add('danger');
+}
+
+// ============================================================
+// SUBMIT
+// ============================================================
+function confirmSubmit() {
+  const total = PART1_DATA.length + PART2_DATA.reduce((s,q)=>s+q.items.length,0);
+  const answered = Object.keys(userAnswers).length + Object.keys(userTFAnswers).length;
+  const un = total - answered;
+  let msg = `Bạn đã trả lời <strong>${answered}/${total}</strong> câu hỏi.`;
+  if (un>0) msg += `<br><span style="color:var(--warning)">Còn ${un} câu chưa trả lời.</span>`;
+  msg += '<br>Bạn có chắc chắn muốn nộp bài không?';
+  document.getElementById('confirmMsg').innerHTML = msg;
+  document.getElementById('confirmModal').classList.add('show');
+}
+
+function closeConfirm() { document.getElementById('confirmModal').classList.remove('show'); }
+
+function doSubmit() {
+  closeConfirm();
+  clearInterval(timerInterval);
+  submitted = true;
+
+  // Score Part 1
+  let p1Correct = 0;
+  shuffledPart1.forEach(q => { if (userAnswers[q.id] === q.answer) p1Correct++; });
+  const p1Score = p1Correct * 0.25;
+
+  // Score Part 2
+  let p2Score = 0;
+  PART2_DATA.forEach(q => {
+    let correct = 0;
+    q.items.forEach(item => {
+      const v = userTFAnswers[`${q.id}_${item.label}`];
+      if (v !== undefined && v === item.answer) correct++;
+    });
+    if (correct===1) p2Score += 0.1;
+    else if (correct===2) p2Score += 0.25;
+    else if (correct===3) p2Score += 0.5;
+    else if (correct===4) p2Score += 1.0;
+  });
+
+  const total = p1Score + p2Score;
+  showResults(total, p1Score, p2Score, p1Correct);
+  markAnswers();
+}
+
+function markAnswers() {
+  const letters = ['A','B','C','D'];
+  shuffledPart1.forEach(q => {
+    q.options.forEach((_,i) => {
+      const lbl = document.getElementById(`lbl_${q.id}_${i}`);
+      if (!lbl) return;
+      lbl.classList.remove('selected','correct','wrong');
+      if (i === q.answer) lbl.classList.add('correct');
+      else if (userAnswers[q.id] === i) lbl.classList.add('wrong');
+    });
+    const exp = document.getElementById(`exp_${q.id}`);
+    if (exp) {
+      const ok = userAnswers[q.id] === q.answer;
+      exp.innerHTML = ok
+        ? `✅ <strong>Chính xác!</strong> Đáp án đúng: <strong>${letters[q.answer]}</strong>.`
+        : `❌ <strong>Sai.</strong> Đáp án đúng: <strong>${letters[q.answer]}</strong>.`;
+      exp.classList.add('show');
+    }
+  });
+
+  PART2_DATA.forEach(q => {
+    q.items.forEach(item => {
+      const key = `${q.id}_${item.label}`;
+      const uv = userTFAnswers[key];
+      const cv = item.answer;
+      const t = document.getElementById(`tfbtn_${q.id}_${item.label}_true`);
+      const f = document.getElementById(`tfbtn_${q.id}_${item.label}_false`);
+      if (t) {
+        t.classList.remove('selected-true','selected-false','correct-true','wrong-true','correct-false','wrong-false');
+        if (cv===true) t.classList.add('correct-true');
+        else if (uv===true) t.classList.add('wrong-true');
+      }
+      if (f) {
+        f.classList.remove('selected-true','selected-false','correct-true','wrong-true','correct-false','wrong-false');
+        if (cv===false) f.classList.add('correct-false');
+        else if (uv===false) f.classList.add('wrong-false');
+      }
+    });
+  });
+
+  document.getElementById('btnSubmit').disabled = true;
+}
+
+function showResults(total, p1, p2, p1Correct) {
+  const icon = total>=8?'🏆':total>=6?'🎓':total>=4?'📚':'💪';
+  const title = total>=8?'Xuất sắc!':total>=6?'Khá tốt!':total>=4?'Cần cố gắng thêm':'Hãy ôn tập thêm';
+  document.getElementById('resultIcon').textContent = icon;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('scoreBig').textContent = total.toFixed(2)+' / 10';
+  document.getElementById('scoreRow').innerHTML = `
+    <div class="score-box"><div class="sb-label">Phần I</div><div class="sb-val">${p1.toFixed(2)}</div></div>
+    <div class="score-box"><div class="sb-label">Phần II</div><div class="sb-val">${p2.toFixed(2)}</div></div>
+    <div class="score-box"><div class="sb-label">P1 Đúng</div><div class="sb-val">${p1Correct}/24</div></div>
+  `;
+  document.getElementById('scoreDetail').innerHTML = `Tổng điểm: <strong>${total.toFixed(2)}</strong>/10 &nbsp;|&nbsp; Thang điểm 10`;
+  document.getElementById('resultModal').classList.add('show');
+}
+
+function reviewAnswers() { document.getElementById('resultModal').classList.remove('show'); window.scrollTo({top:0,behavior:'smooth'}); }
+function retryExam() { document.getElementById('resultModal').classList.remove('show'); initExam(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+window.onload = initExam;
+</script>
+</body>
+</html>
